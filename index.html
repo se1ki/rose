@@ -1,0 +1,64 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>для тебя 🌸</title>
+<meta name="claude:search" content="Анимация-открытка: роза из букв распускается, вращается и рассыпается, внизу печатается код. Тёмно-бордовый фон.">
+<style>
+:root{color-scheme:dark;--bg:#2a0716;--glow:#6b1535;--text:#e8c9d2;--panel:#17101a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+body{display:flex;flex-direction:column;font-family:ui-monospace,Menlo,monospace;color:var(--text);background:radial-gradient(circle at 50% 40%,var(--glow),var(--bg) 70%)}
+h1{font-size:16px;font-weight:400;text-align:center;margin:18px 0 0;min-height:22px}
+canvas{flex:1;min-height:0;width:100%}
+pre{height:24%;margin:0;padding:10px 14px;background:var(--panel);font-size:10px;line-height:1.6;overflow:hidden;border-radius:12px 12px 0 0;display:flex;flex-direction:column;justify-content:flex-end}
+</style></head><body><h1></h1><canvas></canvas><pre></pre>
+<script>
+const TITLE='для тебя:', WORD='люблю';
+const c=document.querySelector('canvas'),g=c.getContext('2d'),h=document.querySelector('h1'),pre=document.querySelector('pre');
+let W,H;function size(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+const L=[[3,.3],[4,.45],[5,.6],[5,.75],[6,.9],[7,1.05]];
+const code=`def petal(layer, i, u, v, bloom):
+    k, length = LAYERS[layer]
+    phi = 2 * pi * i / k + layer * 0.7
+    tilt = mix(0.06, 0.3 + layer * 0.21, bloom)
+    width = length * sin(pi * u) ** 0.75
+    return rotate(phi, along(u, a), v * width)
+
+def render(screen, t):
+    bloom = ease((t - 0.7) / 4.3)
+    for layer in LAYERS:
+        x, y, depth = project(p, yaw=t * 0.45)
+        screen.put(x, y, ch, pink(light))
+
+def main():
+    screen = Screen(title="для тебя:")
+    while screen.open:
+        render(screen, screen.time % 15)`;
+const pts=[];L.forEach(([k,len],l)=>{for(let i=0;i<k;i++)for(let a=0;a<=22;a++)for(let b=0;b<=20;b++)pts.push({l,len,phi:6.283*i/k+l*.7,u:a/22,v:b/10-1,dx:Math.random()-.5,dy:Math.random()-.7})});
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const t0=performance.now();
+function frame(now){
+ const t=(now-t0)/1000%15,bloom=ease((t-.7)/4.3),gone=ease((t-11)/3),S=Math.min(W,H)*.43,cell=Math.max(4,S/34),yaw=t*.45,z={};
+ h.textContent=TITLE.slice(0,Math.floor(t*8))+(t%1<.5?'|':'\u00a0');
+ pre.textContent=code.slice(0,Math.floor(t/12*code.length));
+ for(const p of pts){
+  const tilt=.1+(.25+p.l*.21-.1)*bloom,curl=p.u*p.u*(p.l*.12)*bloom,a=tilt+curl;
+  const r=p.u*p.len*Math.sin(a), wid=p.len*.55*Math.pow(Math.sin(Math.PI*Math.min(.93,p.u*.85+.08)),.75)*p.v*(.45+.55*bloom);
+  const y=p.u*p.len*Math.cos(a)+p.v*p.v*.12*p.u, ph=p.phi+yaw;
+  const x=r*Math.cos(ph)-wid*Math.sin(ph), d=r*Math.sin(ph)+wid*Math.cos(ph);
+  const sy=d*.85-y*.5, depth=d*.5+y*.85;
+  const px=W/2+x*S+p.dx*gone*W*1.2, py=H/2+(sy+.15)*S+p.dy*gone*H*.8;
+  const key=Math.round(px/cell)+','+Math.round(py/cell);
+  if(!z[key]||depth>z[key].depth){
+   const edge=Math.max(Math.abs(p.v),p.u)>.9;
+   z[key]={depth,px,py,light:Math.min(78,22+p.u*24+(edge?22:0)+Math.cos(ph-2)*9-p.l*1.5)};
+  }
+ }
+ g.clearRect(0,0,W,H);g.font=`bold ${cell*1.7}px monospace`;g.textAlign='center';g.textBaseline='middle';
+ g.globalAlpha=(1-gone)*Math.min(1,t*1.5);
+ for(const k in z){const q=z[k],[i,j]=k.split(',').map(Number);
+  g.fillStyle=`hsl(348 75% ${q.light}%)`;g.fillText(WORD[((i+j*3)%WORD.length+WORD.length)%WORD.length],q.px,q.py)}
+ g.globalAlpha=.6;g.fillStyle='#d9476a';
+ for(let i=0;i<14;i++){g.beginPath();g.ellipse((i*97+Math.sin(t+i)*20)%W,(i*71+t*(12+i))%H,3,2,t+i,0,7);g.fill()}
+ g.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
